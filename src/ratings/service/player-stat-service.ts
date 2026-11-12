@@ -129,6 +129,21 @@ class PlayerStatService {
         return stats.seasonPitcherStats.map(seasonStats => seasonStats.stats)
     }
 
+    public getForDateRange(startDate: string, endDateExclusive: string, filterPlayerIds?: Set<string>): Map<string, { hitter: HitterStatLine, pitcher: PitcherStatLine }> {
+        const rows = this.playerStatRepository.getForDateRange(startDate, endDateExclusive, filterPlayerIds)
+        const stats = new Map<string, { hitter: HitterStatLine, pitcher: PitcherStatLine }>()
+
+        for (const row of rows) {
+            stats.set(row.playerId, {
+                hitter: this.toHitterStatLine(row),
+                pitcher: this.toPitcherStatLine(row)
+            })
+        }
+
+        return stats
+    }
+
+
     private getSeasonAge(birthDate: string | null, season: number): number | undefined {
         if (!birthDate) {
             return undefined

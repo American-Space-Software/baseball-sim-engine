@@ -200,6 +200,40 @@ class PlayerStatRepository {
         `).run(gamePk)
     }
 
+    public getForDateRange(startDate: string, endDateExclusive: string, filterPlayerIds?: Set<string>): PlayerStatRow[] {
+        const parameters: Record<string, string> = { startDate, endDateExclusive }
+        let playerFilter = ""
+
+        if (filterPlayerIds && filterPlayerIds.size > 0) {
+            parameters.playerIds = JSON.stringify(Array.from(filterPlayerIds).map(Number))
+
+            playerFilter = `
+                AND player_stats.player_id IN (
+                    SELECT CAST(value AS INTEGER)
+                    FROM json_each(@playerIds)
+                )
+            `
+        }
+
+        const rows = this.database.prepare(`
+            SELECT
+                player_stats.player_id AS playerId,
+                ${aggregateColumns}
+            FROM player_stats
+            WHERE player_stats.game_date >= @startDate
+                AND player_stats.game_date < @endDateExclusive
+                AND player_stats.game_type = 'R'
+                ${playerFilter}
+            GROUP BY player_stats.player_id
+            ORDER BY player_stats.player_id
+        `).all(parameters) as PlayerStatRow[]
+
+        return rows.map(row => ({
+            ...row,
+            playerId: String(row.playerId)
+        }))
+    }    
+
 }
 
 

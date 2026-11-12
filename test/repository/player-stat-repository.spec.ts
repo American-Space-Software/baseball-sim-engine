@@ -1368,6 +1368,83 @@ describe("PlayerStatRepository", function () {
         assert.equal(row.count, 0)
     })
 
+    it("returns player stats within a date range", function () {
+        const results = harness.repository.getForDateRange(
+            "2025-04-10",
+            "2026-01-01",
+            new Set([harness.hitterId])
+        )
+
+        assert.equal(results.length, 1)
+        assert.equal(results[0]?.hittingGames, 1)
+        assert.equal(results[0]?.hittingHits, 1)
+        assert.equal(results[0]?.hittingSingles, 1)
+        assert.equal(results[0]?.hittingHomeRuns, 0)
+        assert.equal(results[0]?.hittingRbi, 2)
+        assert.equal(results[0]?.hittingSb, 1)
+    })
+
+    it("includes the start date and excludes the end date", function () {
+        const results = harness.repository.getForDateRange(
+            "2025-04-01",
+            "2025-04-10",
+            new Set([harness.hitterId])
+        )
+
+        assert.equal(results.length, 1)
+        assert.equal(results[0]?.hittingGames, 1)
+        assert.equal(results[0]?.hittingHomeRuns, 1)
+        assert.equal(results[0]?.hittingRbi, 1)
+    })
+
+    it("aggregates stats across teams", function () {
+        const results = harness.repository.getForDateRange(
+            "2025-04-01",
+            "2025-05-01",
+            new Set([harness.hitterId])
+        )
+
+        assert.equal(results.length, 1)
+        assert.equal(results[0]?.hittingGames, 2)
+        assert.equal(results[0]?.hittingHits, 2)
+        assert.equal(results[0]?.hittingRbi, 3)
+        assert.equal(results[0]?.hittingSb, 1)
+    })
+
+    it("excludes postseason games", function () {
+        const results = harness.repository.getForDateRange(
+            "2025-01-01",
+            "2026-01-01",
+            new Set([harness.hitterId])
+        )
+
+        assert.equal(results.length, 1)
+        assert.equal(results[0]?.hittingGames, 2)
+        assert.equal(results[0]?.hittingHomeRuns, 1)
+        assert.equal(results[0]?.hittingRbi, 3)
+    })
+
+    it("filters by player ID", function () {
+        const results = harness.repository.getForDateRange(
+            "2025-01-01",
+            "2027-01-01",
+            new Set([harness.pitcherId])
+        )
+
+        assert.equal(results.length, 1)
+        assert.equal(results[0]?.playerId, harness.pitcherId)
+    })
+
+    it("returns an empty array when no stats exist in the range", function () {
+        const results = harness.repository.getForDateRange(
+            "2025-06-01",
+            "2025-07-01",
+            new Set([harness.hitterId])
+        )
+
+        assert.deepEqual(results, [])
+    })    
+
 })
 
 
