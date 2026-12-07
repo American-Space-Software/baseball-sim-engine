@@ -99,6 +99,7 @@ declare class PlayerStatRepository {
     getCareer(endDateExclusive: string, filterPlayerIds?: Set<string>): PlayerStatRow[];
     getSeasons(endDateExclusive: string, filterPlayerIds?: Set<string>): PlayerStatRow[];
     deleteByGame(gamePk: number): void;
+    getForDateRange(startDate: string, endDateExclusive: string, filterPlayerIds?: Set<string>): PlayerStatRow[];
 }
 export { PlayerStatRepository };
 export type { PlayerStatRow };

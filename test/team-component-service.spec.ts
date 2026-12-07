@@ -500,6 +500,98 @@ describe("TeamComponentService", function () {
         assert.equal(service.getBullpenRoleDisplay(undefined), "")
     })
 
+
+    it("updates the pitcher in the batting order when changing the starting pitcher in a non-DH lineup", function () {
+        const service = new TeamComponentService()
+        const teamBundle = createTeamBundle()
+
+        teamBundle.lineup.order[8] = {
+            _id: "pitcher-1",
+            position: Position.PITCHER
+        }
+
+        service.setStartingPitcher(teamBundle, "pitcher-2")
+
+        assert.equal(teamBundle.startingPitcher._id, "pitcher-2")
+
+        assert.deepEqual(
+            teamBundle.lineup.order[8],
+            {
+                _id: "pitcher-2",
+                position: Position.PITCHER
+            }
+        )
+
+        assert.equal(
+            teamBundle.lineup.order.some(spot => spot._id === "pitcher-1"),
+            false
+        )
+    })
+
+    it("preserves the pitcher's batting order position when changing the starting pitcher", function () {
+        const service = new TeamComponentService()
+        const teamBundle = createTeamBundle()
+
+        teamBundle.lineup.order[8] = teamBundle.lineup.order[5]
+
+        teamBundle.lineup.order[5] = {
+            _id: "pitcher-1",
+            position: Position.PITCHER
+        }
+
+        service.setStartingPitcher(teamBundle, "pitcher-2")
+
+        assert.deepEqual(
+            teamBundle.lineup.order[5],
+            {
+                _id: "pitcher-2",
+                position: Position.PITCHER
+            }
+        )
+
+        assert.equal(teamBundle.lineup.order[8]._id, "hitter-6")
+        assert.equal(teamBundle.lineup.order.length, 9)
+    })
+
+    it("does not change the batting order when changing the starting pitcher in a DH lineup", function () {
+        const service = new TeamComponentService()
+        const teamBundle = createTeamBundle()
+
+        const originalOrder = JSON.parse(JSON.stringify(teamBundle.lineup.order))
+
+        service.setStartingPitcher(teamBundle, "pitcher-2")
+
+        assert.equal(teamBundle.startingPitcher._id, "pitcher-2")
+        assert.deepEqual(teamBundle.lineup.order, originalOrder)
+    })
+
+    it("updates the pitcher in the batting order when swapping the starter with a bullpen pitcher", function () {
+        const service = new TeamComponentService()
+        const teamBundle = createTeamBundle()
+
+        teamBundle.lineup.order[8] = {
+            _id: "pitcher-1",
+            position: Position.PITCHER
+        }
+
+        service.moveBullpenPitcher(teamBundle, "pitcher-1", "pitcher-2")
+
+        assert.equal(teamBundle.startingPitcher._id, "pitcher-2")
+
+        assert.deepEqual(
+            teamBundle.lineup.order[8],
+            {
+                _id: "pitcher-2",
+                position: Position.PITCHER
+            }
+        )
+
+        assert.equal(teamBundle.availablePitchers[0].playerId, "pitcher-1")
+        assert.equal(teamBundle.availablePitchers[0].role, PitchingRoleType.CLOSER)
+        assert.equal(teamBundle.availablePitchers[0].priority, 1)
+    })
+
+
 })
 
 

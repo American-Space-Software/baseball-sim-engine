@@ -70,6 +70,12 @@ class TeamComponentService {
         teamBundle.startingPitcher = {
             _id: playerId
         }
+
+        const pitcherSpot = teamBundle.lineup.order.find(spot => spot.position === Position.PITCHER)
+
+        if (pitcherSpot) {
+            pitcherSpot._id = playerId
+        }
     }
 
     public moveHitter(teamBundle: TeamBundle, selectedPlayerId: string, targetPlayerId: string): void {

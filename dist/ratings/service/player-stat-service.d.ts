@@ -10,6 +10,10 @@ declare class PlayerStatService {
     getCareerPitcherStats(playerId: string, endDateExclusive: string): PitcherStatLine;
     getSeasonHitterStats(playerId: string, endDateExclusive: string): HitterStatLine[];
     getSeasonPitcherStats(playerId: string, endDateExclusive: string): PitcherStatLine[];
+    getForDateRange(startDate: string, endDateExclusive: string, filterPlayerIds?: Set<string>): Map<string, {
+        hitter: HitterStatLine;
+        pitcher: PitcherStatLine;
+    }>;
     private getSeasonAge;
     private aggregateRows;
     private toHitterStatLine;
