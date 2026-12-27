@@ -15,6 +15,8 @@ import type {
 
 import { BaselineGameService } from "../../importer/service/baseline-game-service.js"
 
+import pitchEnvironmentTargetJson from "../../sim/_pitch_environment_target.json" with { type: "json" }
+
 
 interface PackageJson {
     name?: string
@@ -31,11 +33,8 @@ interface SimVersion {
 
 class SimVersionService {
 
-    private readonly season = 2025
     private readonly games = 100
     private readonly rootDir = process.cwd()
-
-    public constructor(private readonly dataDir: string) {}
 
     public generate(): SimVersion {
         const pitchEnvironment = this.getPitchEnvironment()
@@ -99,16 +98,7 @@ class SimVersionService {
     }
 
     private getPitchEnvironment(): PitchEnvironmentTarget {
-        return JSON.parse(
-            fs.readFileSync(
-                path.resolve(
-                    this.dataDir,
-                    String(this.season),
-                    "_pitch_environment_target.json"
-                ),
-                "utf8"
-            )
-        ) as PitchEnvironmentTarget
+        return pitchEnvironmentTargetJson as unknown as PitchEnvironmentTarget
     }
 
     private hashGame(game: Game): string {

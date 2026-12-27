@@ -5,11 +5,7 @@ import { SimVersionService } from "./service/sim-version-service.js"
 import type { SimVersion } from "./service/sim-version-service.js"
 
 
-const defaultBaseDataDir = process.env.DATA_DIR ?? "data"
-
-const simVersionService = new SimVersionService(
-    defaultBaseDataDir
-)
+const simVersionService = new SimVersionService()
 
 
 export {

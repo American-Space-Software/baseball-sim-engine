@@ -7,34 +7,17 @@ import path from "path"
 
 import { afterEach, beforeEach, describe, it } from "mocha"
 
-import { RollChartService } from "../src/sim/service/roll-chart-service.js"
-import { RunnerService } from "../src/sim/service/runner-service.js"
-import { GameInfo, GamePlayers, SimRolls, SimService } from "../src/sim/service/sim-service.js"
-import { StatService } from "../src/sim/service/stat-service.js"
-import { SubstitutionService } from "../src/sim/service/substitution-service.js"
-import defaultPitchEnvironmentTargetJson from "../src/sim/_pitch_environment_target.json" with { type: "json" }
+import { SimService } from "../src/sim/service/sim-service.js"
 
-import type { PitchEnvironmentTarget } from "../src/sim/service/interfaces.js"
+import defaultPitchEnvironmentTargetJson from "../src/sim/_pitch_environment_target.json" with { type: "json" }
 
 import { BaselineGameService } from "../src/importer/service/baseline-game-service.js"
 import { SimVersionService } from "../src/version/service/sim-version-service.js"
 
-const rollChartService = new RollChartService()
-const simRolls = new SimRolls(rollChartService)
-const gamePlayers = new GamePlayers()
-const runnerService = new RunnerService(simRolls)
-const gameInfo = new GameInfo(gamePlayers)
-const substitutionService = new SubstitutionService()
-const defaultPitchEnvironmentTarget = defaultPitchEnvironmentTargetJson as unknown as PitchEnvironmentTarget
-const simService = new SimService(rollChartService, simRolls, runnerService, gameInfo, substitutionService, defaultPitchEnvironmentTarget)
-const statService = new StatService()
-
-void statService
 
 class SimVersionServiceTestHarness {
 
     public readonly rootDir: string
-    public readonly dataDir: string
     public readonly originalCwd: string
     public readonly originalBuildStartedBaselineGame: any
     public readonly originalSimPitch: any
@@ -46,20 +29,6 @@ class SimVersionServiceTestHarness {
                 os.tmpdir(),
                 "sim-version-service-"
             )
-        )
-        this.dataDir = path.join(
-            this.rootDir,
-            "data"
-        )
-
-        fs.mkdirSync(
-            path.join(
-                this.dataDir,
-                "2025"
-            ),
-            {
-                recursive: true
-            }
         )
 
         process.chdir(
@@ -74,9 +43,7 @@ class SimVersionServiceTestHarness {
     }
 
     public createService(): SimVersionService {
-        return new SimVersionService(
-            this.dataDir
-        )
+        return new SimVersionService()
     }
 
     public writePackageJson(packageJson: Record<string, unknown>): void {
@@ -102,24 +69,12 @@ class SimVersionServiceTestHarness {
         )
     }
 
-    public writePitchEnvironment(value: Record<string, unknown>): void {
-        fs.writeFileSync(
-            path.join(
-                this.dataDir,
-                "2025",
-                "_pitch_environment_target.json"
-            ),
-            JSON.stringify(value),
-            "utf8"
-        )
-    }
-
     public useDeterministicGames(resultOffset = 0): void {
         BaselineGameService.prototype.buildStartedBaselineGame =
             function (_pitchEnvironmentTarget: any, seed?: string): any {
                 return {
                     isComplete: false,
-                    seed,
+                    seed: seed,
                     pitches: 0,
                     score: {
                         away: 0,
@@ -134,7 +89,7 @@ class SimVersionServiceTestHarness {
                 game.score.away = game.pitches + resultOffset
                 game.score.home = game.pitches * 2 + resultOffset
 
-                if (game.pitches === 2) {
+                if (game.pitches == 2) {
                     game.isComplete = true
                 }
             } as any
@@ -197,9 +152,6 @@ describe("SimVersionService", function () {
 
     beforeEach(function () {
         harness = new SimVersionServiceTestHarness()
-        harness.writePitchEnvironment({
-            season: 2025
-        })
     })
 
     afterEach(function () {
@@ -313,7 +265,7 @@ describe("SimVersionService", function () {
             result,
             {
                 version: 4,
-                hash
+                hash: hash
             }
         )
 
@@ -360,22 +312,13 @@ describe("SimVersionService", function () {
         )
     })
 
-    it("uses the supplied data directory for the pitch environment", function () {
-        const pitchEnvironment = {
-            season: 2025,
-            marker: "supplied-data-directory"
-        }
-
-        harness.writePitchEnvironment(
-            pitchEnvironment
-        )
-
+    it("uses the bundled pitch environment", function () {
         const service = harness.createService()
         const result = (service as any).getPitchEnvironment()
 
         assert.deepEqual(
             result,
-            pitchEnvironment
+            defaultPitchEnvironmentTargetJson
         )
     })
 
