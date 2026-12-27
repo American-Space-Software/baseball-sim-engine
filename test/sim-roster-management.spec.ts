@@ -1,8 +1,7 @@
 import assert from "assert"
 import seedrandom from "seedrandom"
 
-import fs from "fs"
-import path from "path"
+import pitchEnvironmentTargetJson from "../src/sim/_pitch_environment_target.json" with { type: "json" }
 
 import {
     Handedness,
@@ -48,16 +47,7 @@ import type {
 import { PitchEnvironmentService } from "../src/importer/service/pitch-environment-service.js"
 import { BaselineGameService } from "../src/importer/service/baseline-game-service.js"
 
-const pitchEnvironment = JSON.parse(
-    fs.readFileSync(
-        path.resolve(
-            process.env.DATA_DIR ?? "data",
-            "2025",
-            "_pitch_environment_target.json"
-        ),
-        "utf8"
-    )
-) as PitchEnvironmentTarget
+const pitchEnvironment = pitchEnvironmentTargetJson as unknown as PitchEnvironmentTarget
 
 const rollChartService = new RollChartService()
 const simRolls = new SimRolls(rollChartService)
@@ -67,7 +57,6 @@ const gameInfo = new GameInfo(gamePlayers)
 const substitutionServiceInstance = new SubstitutionService()
 const simService = new SimService(rollChartService, simRolls, runnerService, gameInfo, substitutionServiceInstance, pitchEnvironment)
 const statService = new StatService()
-const season = 2025
 const baselineGameService = new BaselineGameService(simService)
 const pitchEnvironmentService = new PitchEnvironmentService(simService, statService, baselineGameService)
 

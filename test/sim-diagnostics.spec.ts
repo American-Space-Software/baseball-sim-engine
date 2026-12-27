@@ -1,7 +1,6 @@
 import assert from "assert"
 
-import fs from "fs"
-import path from "path"
+import pitchEnvironmentTargetJson from "../src/sim/_pitch_environment_target.json" with { type: "json" }
 
 import seedrandom from "seedrandom"
 
@@ -61,18 +60,12 @@ import { PitchEnvironmentService } from "../src/importer/service/pitch-environme
 import { BaselineGameService } from "../src/importer/service/baseline-game-service.js"
 
 const season = 2025
-const baseDataDir = process.env.DATA_DIR ?? "data"
 const evaluationSeed = 4
 const evaluationGames = 500
 
 const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value))
 
-const pitchEnvironment = JSON.parse(
-    fs.readFileSync(
-        path.resolve(baseDataDir, String(season), "_pitch_environment_target.json"),
-        "utf8"
-    )
-) as PitchEnvironmentTarget
+const pitchEnvironment = pitchEnvironmentTargetJson as unknown as PitchEnvironmentTarget
 
 const rollChartService = new RollChartService()
 const simRolls = new SimRolls(rollChartService)

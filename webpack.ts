@@ -12,7 +12,7 @@ const packageConfig = JSON.parse(
 
 const pitchEnvironmentTargetPath = path.resolve(
     __dirname,
-    "data/2025/_pitch_environment_target.json"
+    "src/sim/_pitch_environment_target.json"
 )
 
 if (

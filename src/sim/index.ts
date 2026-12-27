@@ -10,6 +10,8 @@ import { RunnerService } from "./service/runner-service.js"
 import { SubstitutionService } from "./service/substitution-service.js"
 import { TeamComponentService } from "../presentation/services/team-component-service.js"
 
+import packageJson from "../../package.json" with { type: "json" }
+
 let rollChartService = new RollChartService()
 
 let simRolls = new SimRolls(rollChartService)
@@ -22,13 +24,7 @@ let statService = new StatService()
 let defaultPitchEnvironmentTarget = defaultPitchEnvironmentTargetJson as unknown as PitchEnvironmentTarget
 let simService = new SimService(rollChartService, simRolls, runnerService, gameInfo, substitutionService, defaultPitchEnvironmentTarget)
 
-declare const SIM_VERSION: number
-
-if (typeof SIM_VERSION === "undefined") {
-    throw new Error("SIM_VERSION is not defined")
-}
-
-const simVersion = SIM_VERSION
+const simVersion = packageJson.simVersion
 
 export {
   simVersion,
