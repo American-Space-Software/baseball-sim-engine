@@ -419,6 +419,10 @@ class RunnerService {
                 return
             }
 
+            if (command.start == BaseResult.HOME && command.end == BaseResult.FIRST && command.runnerResult.first != undefined) {
+                this.advanceOtherRunnersOneBase(command.runnerResult, command.runnerEvents, runnerEvent, true)
+            }
+
             this.runnerToBase(command.runnerResult, runnerEvent, command.start, command.end, command.eventType, command.isForce)
 
             if (throwRoll.roll < 10) {
@@ -928,11 +932,11 @@ class RunnerService {
                             })
                         }
 
-                        if (runnerResult.second && runner2bRA) {
+                        if (runner2bRA && runnerResult.second == runner2bRA.runner._id && runnerResult.third == undefined) {
                             this.runnerToBase(runnerResult, runner2bRA, BaseResult.SECOND, BaseResult.THIRD, OfficialRunnerResult.SECOND_TO_THIRD, false)
                         }
 
-                        if (runnerResult.first && runner1bRA) {
+                        if (runner1bRA && runnerResult.first == runner1bRA.runner._id && runnerResult.second == undefined) {
                             this.runnerToBase(runnerResult, runner1bRA, BaseResult.FIRST, BaseResult.SECOND, OfficialRunnerResult.FIRST_TO_SECOND, false)
                         }
 
@@ -970,11 +974,11 @@ class RunnerService {
                             })
                         }
 
-                        if (runnerResult.second && runner2bRA) {
+                        if (runner2bRA && runnerResult.second == runner2bRA.runner._id && runnerResult.third == undefined) {
                             this.runnerToBase(runnerResult, runner2bRA, BaseResult.SECOND, BaseResult.THIRD, OfficialRunnerResult.SECOND_TO_THIRD, false)
                         }
 
-                        if (runnerResult.first && runner1bRA) {
+                        if (runner1bRA && runnerResult.first == runner1bRA.runner._id && runnerResult.second == undefined) {
                             this.runnerToBase(runnerResult, runner1bRA, BaseResult.FIRST, BaseResult.SECOND, OfficialRunnerResult.FIRST_TO_SECOND, false)
                         }
 
@@ -1012,11 +1016,11 @@ class RunnerService {
                             })
                         }
 
-                        if (runnerResult.second && runner2bRA) {
+                        if (runner2bRA && runnerResult.second == runner2bRA.runner._id && runnerResult.third == undefined) {
                             this.runnerToBase(runnerResult, runner2bRA, BaseResult.SECOND, BaseResult.THIRD, OfficialRunnerResult.SECOND_TO_THIRD, false)
                         }
 
-                        if (runnerResult.first && runner1bRA) {
+                        if (runner1bRA && runnerResult.first == runner1bRA.runner._id && runnerResult.second == undefined) {
                             this.runnerToBase(runnerResult, runner1bRA, BaseResult.FIRST, BaseResult.SECOND, OfficialRunnerResult.FIRST_TO_SECOND, false)
                         }
 
@@ -1129,7 +1133,7 @@ class RunnerService {
                                     isForce: true,
                                     isFieldersChoice: true
                                 })
-                            } else if (shouldAdvance(advancement?.runnerOnSecondToThirdOnGroundBall)) {
+                            } else if (runnerResult.third == undefined && shouldAdvance(advancement?.runnerOnSecondToThirdOnGroundBall)) {
                                 this.runnerToBase(runnerResult, runner2bRA, BaseResult.SECOND, BaseResult.THIRD, OfficialRunnerResult.SECOND_TO_THIRD, false)
                             }
                         }
@@ -1279,7 +1283,7 @@ class RunnerService {
 
                         const chanceRunnerSafe = this.getChanceRunnerSafe(pitchEnvironmentTarget, fielderPlayer.hittingRatings.arm, runner1B.hittingRatings.speed, DEFAULT_SUCCESS - 5)
 
-                        if (this.getThrowCount(events) < 1 && shouldRiskAdvance(advancement?.runnerOnFirstToThirdOnSingle, chanceRunnerSafe, 75)) {
+                        if (runnerResult.third == undefined && this.getThrowCount(events) < 1 && shouldRiskAdvance(advancement?.runnerOnFirstToThirdOnSingle, chanceRunnerSafe, 75)) {
                             this.runnerToBaseWithThrow({
                                 gameRNG,
                                 runnerResult,
